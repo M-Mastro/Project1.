@@ -1,186 +1,91 @@
-# This script answers the three questions in Phase 2.
-# It follows the same simple style as the lecture examples:
-# define a few helper functions, then run them in __main__.
+from os.path import exists
 
-from pathlib import Path
-
-import matplotlib.pyplot as plt
 import pandas as pd
 
 
-# ---------------------------------------------------------
-# Look for the dataset
-# ---------------------------------------------------------
-def find_data_file():
-    candidates = [
-        "fy_2025_disability_compensation_recipients_by_county.csv",
-        "veterans_disability_recipients.csv",
-        "disability_compensation_recipients.csv",
-        "data/fy_2025_disability_compensation_recipients_by_county.csv",
-        "data/veterans_disability_recipients.csv",
-        "data/disability_compensation_recipients.csv",
-    ]
-
-    current_folder = Path(__file__).resolve().parent
-
-    for name in candidates:
-        path = current_folder / name
-        if path.exists():
-            return str(path)
-
-    data_folder = current_folder / "data"
-    if data_folder.exists():
-        for file in data_folder.iterdir():
-            if file.suffix.lower() == ".csv":
-                return str(file)
-
-    for file in current_folder.iterdir():
-        if file.suffix.lower() == ".csv":
-            return str(file)
-
-    return None
-
-
-# ---------------------------------------------------------
-# Clean the data and check for columns
-# ---------------------------------------------------------
-def clean_number(series):
-    cleaned = series.astype(str).str.replace(",", "", regex=False)
-    cleaned = cleaned.str.replace("$", "", regex=False)
-    cleaned = cleaned.str.strip()
-    return pd.to_numeric(cleaned, errors="coerce").fillna(0)
-
-
-def get_column(df, names):
-    for name in names:
-        for col in df.columns:
-            if str(col).lower() == name.lower():
-                return col
-            if name.lower() in str(col).lower():
-                return col
-    return None
-
-
-# ---------------------------------------------------------
-# Graph helper
-# ---------------------------------------------------------
-def make_bar_chart(labels, values, title, file_name):
-    plt.figure(figsize=(6, 4))
-    plt.bar(labels, values, color=["#4C72B0", "#55A868"])
-    plt.title(title)
-    plt.ylabel("Total recipients")
-    plt.tight_layout()
-    plt.savefig(file_name, dpi=300)
-    plt.close()
-
-
-# ---------------------------------------------------------
-# Question 1: TX or FL female recipients
-# ---------------------------------------------------------
 def question_1(df):
-    state_col = get_column(df, ["state", "state_name", "state name", "county state"])
-    female_col = get_column(df, ["female recipients", "female_recipients", "female", "female total"])
+    texas_data = df[df["State"] == "Texas"]
+    florida_data = df[df["State"] == "Florida"]
 
-    if state_col is None or female_col is None:
-        raise ValueError("Could not find the state or female columns in the dataset.")
+    texas_female_total = 0
+    for value in texas_data["Female"]:
+        if value > 0:
+            texas_female_total += int(value)
 
-    df = df.copy()
-    df[female_col] = clean_number(df[female_col])
+    florida_female_total = 0
+    for value in florida_data["Female"]:
+        if value > 0:
+            florida_female_total += int(value)
 
-    tx_total = df.loc[df[state_col].astype(str).str.contains("TX", case=False, na=False), female_col].sum()
-    fl_total = df.loc[df[state_col].astype(str).str.contains("FL", case=False, na=False), female_col].sum()
+    print("Question 1: Which state has more female recipients?")
+    print("Texas female total =", texas_female_total)
+    print("Florida female total =", florida_female_total)
 
-    if tx_total >= fl_total:
-        answer = "TX"
+    if texas_female_total > florida_female_total:
+        print("Answer: Texas")
+    elif florida_female_total > texas_female_total:
+        print("Answer: Florida")
     else:
-        answer = "FL"
-
-    print("Question 1: TX or FL have the highest female recipients?")
-    print("Texas female total = ", tx_total)
-    print("Florida female total = ", fl_total)
-    print("Answer = ", answer)
-
-    make_bar_chart(["TX", "FL"], [tx_total, fl_total], "Female recipients in TX and FL", "female_results.png")
+        print("Answer: Texas and Florida are tied")
 
 
-# ---------------------------------------------------------
-# Question 2: TX or FL male recipients
-# ---------------------------------------------------------
 def question_2(df):
-    state_col = get_column(df, ["state", "state_name", "state name", "county state"])
-    male_col = get_column(df, ["male recipients", "male_recipients", "male", "male total"])
+    texas_data = df[df["State"] == "Texas"]
+    florida_data = df[df["State"] == "Florida"]
 
-    if state_col is None or male_col is None:
-        raise ValueError("Could not find the state or male columns in the dataset.")
+    texas_male_total = 0
+    for value in texas_data["Male"]:
+        if value > 0:
+            texas_male_total += int(value)
 
-    df = df.copy()
-    df[male_col] = clean_number(df[male_col])
+    florida_male_total = 0
+    for value in florida_data["Male"]:
+        if value > 0:
+            florida_male_total += int(value)
 
-    tx_total = df.loc[df[state_col].astype(str).str.contains("TX", case=False, na=False), male_col].sum()
-    fl_total = df.loc[df[state_col].astype(str).str.contains("FL", case=False, na=False), male_col].sum()
+    print("\nQuestion 2: Which state has more male recipients?")
+    print("Texas male total =", texas_male_total)
+    print("Florida male total =", florida_male_total)
 
-    if tx_total >= fl_total:
-        answer = "TX"
+    if texas_male_total > florida_male_total:
+        print("Answer: Texas")
+    elif florida_male_total > texas_male_total:
+        print("Answer: Florida")
     else:
-        answer = "FL"
-
-    print("\nQuestion 2: TX or FL have the highest male recipients?")
-    print("Texas male total = ", tx_total)
-    print("Florida male total = ", fl_total)
-    print("Answer = ", answer)
-
-    make_bar_chart(["TX", "FL"], [tx_total, fl_total], "Male recipients in TX and FL", "male_results.png")
+        print("Answer: Texas and Florida are tied")
 
 
-# ---------------------------------------------------------
-# Question 3: 45-64 vs 65+
-# ---------------------------------------------------------
 def question_3(df):
-    age_45_64 = get_column(df, ["age 45-64", "45-64", "ages 45-64", "45_64"])
-    age_65_plus = get_column(df, ["age 65+", "65+", "age 65 plus", "65 plus", "65_and_over"])
+    age_45_64_total = 0
+    for value in df["Age: 45-64"]:
+        if value > 0:
+            age_45_64_total += int(value)
 
-    if age_45_64 is None or age_65_plus is None:
-        raise ValueError("Could not find the age columns in the dataset.")
-
-    df = df.copy()
-    df[age_45_64] = clean_number(df[age_45_64])
-    df[age_65_plus] = clean_number(df[age_65_plus])
-
-    total_45_64 = df[age_45_64].sum()
-    total_65_plus = df[age_65_plus].sum()
-
-    if total_45_64 >= total_65_plus:
-        answer = "45-64"
-    else:
-        answer = "65+"
+    age_65_plus_total = 0
+    for value in df["Age: 65 or older"]:
+        if value > 0:
+            age_65_plus_total += int(value)
 
     print("\nQuestion 3: Which age group has more recipients?")
-    print("45-64 total = ", total_45_64)
-    print("65+ total = ", total_65_plus)
-    print("Answer = ", answer)
+    print("Age 45-64 total =", age_45_64_total)
+    print("Age 65 or older total =", age_65_plus_total)
 
-    make_bar_chart(["45-64", "65+"], [total_45_64, total_65_plus], "Recipients by age group", "age_results.png")
+    if age_45_64_total > age_65_plus_total:
+        print("Answer: Age 45-64")
+    elif age_65_plus_total > age_45_64_total:
+        print("Answer: Age 65 or older")
+    else:
+        print("Answer: The age groups are tied")
 
 
-# ---------------------------------------------------------
-# Main program
-# ---------------------------------------------------------
-def main():
-    data_file = find_data_file()
+if __name__ == "__main__":
+    data_file = "Phase 2- Execute Code\\export.csv"
 
-    if data_file is None:
-        print("No CSV file found in the project folder.")
-        print("Put the disability dataset in this folder or in a data folder.")
-        return
+    if not exists(data_file):
+        raise FileNotFoundError("Could not find export.csv in the same folder as this script.")
 
-    print("Using file:", data_file)
-    df = pd.read_csv(data_file)
-    print(df.head())
+    df = pd.read_csv(data_file, thousands=",")
 
     question_1(df)
     question_2(df)
     question_3(df)
-
-
-if __name__ == "__main__":
-    main()
