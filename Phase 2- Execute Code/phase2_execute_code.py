@@ -1,4 +1,4 @@
-from os.path import exists
+from os import path
 
 import pandas as pd
 
@@ -7,15 +7,8 @@ def question_1(df):
     texas_data = df[df["State"] == "Texas"]
     florida_data = df[df["State"] == "Florida"]
 
-    texas_female_total = 0
-    for value in texas_data["Female"]:
-        if value > 0:
-            texas_female_total += int(value)
-
-    florida_female_total = 0
-    for value in florida_data["Female"]:
-        if value > 0:
-            florida_female_total += int(value)
+    texas_female_total = texas_data["Female"].sum()
+    florida_female_total = florida_data["Female"].sum()
 
     print("Question 1: Which state has more female recipients?")
     print("Texas female total =", texas_female_total)
@@ -28,20 +21,15 @@ def question_1(df):
     else:
         print("Answer: Texas and Florida are tied")
 
+    return texas_female_total, florida_female_total
+
 
 def question_2(df):
     texas_data = df[df["State"] == "Texas"]
     florida_data = df[df["State"] == "Florida"]
 
-    texas_male_total = 0
-    for value in texas_data["Male"]:
-        if value > 0:
-            texas_male_total += int(value)
-
-    florida_male_total = 0
-    for value in florida_data["Male"]:
-        if value > 0:
-            florida_male_total += int(value)
+    texas_male_total = texas_data["Male"].sum()
+    florida_male_total = florida_data["Male"].sum()
 
     print("\nQuestion 2: Which state has more male recipients?")
     print("Texas male total =", texas_male_total)
@@ -54,17 +42,12 @@ def question_2(df):
     else:
         print("Answer: Texas and Florida are tied")
 
+    return texas_male_total, florida_male_total
+
 
 def question_3(df):
-    age_45_64_total = 0
-    for value in df["Age: 45-64"]:
-        if value > 0:
-            age_45_64_total += int(value)
-
-    age_65_plus_total = 0
-    for value in df["Age: 65 or older"]:
-        if value > 0:
-            age_65_plus_total += int(value)
+    age_45_64_total = df["Age: 45-64"].sum()
+    age_65_plus_total = df["Age: 65 or older"].sum()
 
     print("\nQuestion 3: Which age group has more recipients?")
     print("Age 45-64 total =", age_45_64_total)
@@ -77,15 +60,45 @@ def question_3(df):
     else:
         print("Answer: The age groups are tied")
 
+    return age_45_64_total, age_65_plus_total
+
+
+def main(full_path_to_file):
+    if not path.exists(full_path_to_file):
+        print("File does not exist", full_path_to_file)
+        return None
+
+    df = pd.read_csv(full_path_to_file, thousands=",")
+
+    female_totals = question_1(df)
+    male_totals = question_2(df)
+    age_totals = question_3(df)
+
+    return female_totals, male_totals, age_totals
+
 
 if __name__ == "__main__":
-    data_file = "Phase 2- Execute Code\\export.csv"
+    import matplotlib.pyplot as plt
 
-    if not exists(data_file):
-        raise FileNotFoundError("Could not find export.csv in the same folder as this script.")
+    filename = "export.csv"
+    path_to_data_folder = "Phase 2- Execute Code/"
+    full_path_to_file = path_to_data_folder + filename
+    results = main(full_path_to_file)
 
-    df = pd.read_csv(data_file, thousands=",")
+    if results is not None:
+        female_totals, male_totals, age_totals = results
 
-    question_1(df)
-    question_2(df)
-    question_3(df)
+        plt.title("Female Disability Compensation Recipients")
+        plt.bar(["Texas (TX)", "Florida (FL)"], female_totals)
+        plt.ylabel("Female recipients")
+        plt.show()
+
+        plt.title("Male Disability Compensation Recipients")
+        plt.bar(["Texas (TX)", "Florida (FL)"], male_totals)
+        plt.ylabel("Male recipients")
+        plt.show()
+
+        plt.title("Disability Compensation Recipients by Age Group")
+        plt.bar(["Age 45-64", "Age 65 or older"], age_totals)
+        plt.ylabel("Recipients")
+        plt.show()

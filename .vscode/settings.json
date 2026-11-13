@@ -1,0 +1,4 @@
+{
+    "python-envs.defaultEnvManager": "ms-python.python:system",
+    "python.defaultInterpreterPath": "C:\\ENGR315-fa2026-student\\venv\\Scripts\\python.exe"
+}

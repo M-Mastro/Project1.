@@ -33,8 +33,23 @@ To answer Question 3, we will use the three age categories provided in the datas
 Figure 3. Disability compensation recipients by age group graph
 
 # Results
+Question 1: Taxas has more female recipients than Florida.
+Question 2: Texas has more male recipients than Florida.
+Question 3: Ages 65 and older have more recipients than ages 45-64.
+
 # Conclusions
+Texas has both more female and male recipients in comparision to Florida. From this we can conclude that Texas has more Vetern Disability Compensation recipients than Florida. We can also conclude from our results that Veterns ages 65+ recieve more Disability Compensation than those of ages 45-64.
+
 # Actions to be completed
+Read CSV File
+Identify differnet columns and rows
+Compare female Texas and Florida recipients
+Find the awnser to question 1
+Compare male Texas and Florida recipients
+Find the awnser to question 2
+Compare ages 45-64 and 65+ recipients
+Find the awnser to question 3
+
 # References
 James Madison University, “Sub-Task Assignment Materials,” Canvas course file, 2026. [Online]. Available: https://canvas.jmu.edu/courses/2193471/files/197991081?wrap=1 . [Accessed: Oct. 30, 2026].
 
