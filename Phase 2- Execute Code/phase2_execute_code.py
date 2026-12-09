@@ -11,8 +11,14 @@ def question_1(df):
     florida_female_total = florida_data["Female"].sum()
 
     print("Question 1: Which state has more female recipients?")
-    print("Texas female total =", texas_female_total)
-    print("Florida female total =", florida_female_total)
+    print(
+        f"Texas female total = {texas_female_total:,.0f} "
+        f"({texas_female_total / 131_000 * 100:.2f}%)"
+    )
+    print(
+        f"Florida female total = {florida_female_total:,.0f} "
+        f"({florida_female_total / 172_000 * 100:.2f}%)"
+    )
 
     if texas_female_total > florida_female_total:
         print("Answer: Texas")
@@ -32,8 +38,14 @@ def question_2(df):
     florida_male_total = florida_data["Male"].sum()
 
     print("\nQuestion 2: Which state has more male recipients?")
-    print("Texas male total =", texas_male_total)
-    print("Florida male total =", florida_male_total)
+    print(
+        f"Texas male total = {texas_male_total:,.0f} "
+        f"({texas_male_total / 1_403_000 * 100:.2f}%)"
+    )
+    print(
+        f"Florida male total = {florida_male_total:,.0f} "
+        f"({florida_male_total / 1_207_000 * 100:.2f}%)"
+    )
 
     if texas_male_total > florida_male_total:
         print("Answer: Texas")
