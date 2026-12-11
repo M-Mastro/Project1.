@@ -1,6 +1,7 @@
 from os import path
 
 import pandas as pd
+from scipy import stats
 
 
 def _normalize_state_name(state):
@@ -72,6 +73,27 @@ def question_1(df):
     else:
         print("Female recipients: Texas and Florida are tied")
 
+    female_test = stats.ttest_ind(
+        texas_data["Female"].dropna(),
+        florida_data["Female"].dropna(),
+        equal_var=False,
+    )
+    print(
+        "Female county-level Welch t-test: "
+        f"t = {female_test.statistic:.3f}, p = {female_test.pvalue:.6g}"
+    )
+    if female_test.statistic < 0:
+        print("Florida's mean female count is higher than Texas's.")
+    elif female_test.statistic > 0:
+        print("Texas's mean female count is higher than Florida's.")
+    else:
+        print("Texas and Florida have equal mean female counts.")
+
+    if female_test.pvalue < 0.05:
+        print("The difference is statistically significant (p < 0.05).")
+    else:
+        print("The difference is not statistically significant (p >= 0.05).")
+
     print(f"Texas male total = {texas_male_total:,.0f}")
     print(f"Florida male total = {florida_male_total:,.0f}")
     if texas_male_total > florida_male_total:
@@ -80,6 +102,27 @@ def question_1(df):
         print("Male recipients: Florida")
     else:
         print("Male recipients: Texas and Florida are tied")
+
+    male_test = stats.ttest_ind(
+        texas_data["Male"].dropna(),
+        florida_data["Male"].dropna(),
+        equal_var=False,
+    )
+    print(
+        "Male county-level Welch t-test: "
+        f"t = {male_test.statistic:.3f}, p = {male_test.pvalue:.6g}"
+    )
+    if male_test.statistic < 0:
+        print("Florida's mean male count is higher than Texas's.")
+    elif male_test.statistic > 0:
+        print("Texas's mean male count is higher than Florida's.")
+    else:
+        print("Texas and Florida have equal mean male counts.")
+
+    if male_test.pvalue < 0.05:
+        print("The difference is statistically significant (p < 0.05).")
+    else:
+        print("The difference is not statistically significant (p >= 0.05).")
 
     return (
         texas_female_total,
@@ -106,15 +149,41 @@ def question_2(female_percentages, male_percentages):
         "\nQuestion 2: Are female disability percentages higher than male "
         "percentages in all U.S. states?"
     )
-    print("H0: Female percentages are higher than male percentages in every state.")
-    print("Ha: At least one state has a female percentage less than or equal to male.")
+    print(
+        "H0: The mean female percentage minus the mean male percentage "
+        "is less than or equal to 0."
+    )
+    print(
+        "Ha: The mean female percentage minus the mean male percentage "
+        "is greater than 0."
+    )
+    test_states = [
+        state
+        for state in female_rates
+        if _normalize_state_name(state)
+        not in {"district of columbia", "puerto rico"}
+    ]
+    percentage_test = stats.ttest_rel(
+        [female_rates[state] for state in test_states],
+        [male_rates[state] for state in test_states],
+        alternative="greater",
+    )
+    print(
+        "Paired state-level t-test: "
+        f"t = {percentage_test.statistic:.3f}, "
+        f"p = {percentage_test.pvalue:.6g}"
+    )
+    if percentage_test.pvalue < 0.05:
+        print("Reject H0: Female percentages are higher on average.")
+    else:
+        print("Fail to reject H0: There is not enough evidence that female percentages are higher on average.")
     if states_not_higher:
         print(
-            "Result: H0 is not met. Female percentages are not higher in: "
+            "All-state result: Female percentages are not higher in every state: "
             + ", ".join(states_not_higher)
         )
     else:
-        print("Result: H0 is met; female percentages are higher in every state.")
+        print("All-state result: Female percentages are higher in every state.")
     return states_not_higher
 
 
@@ -132,6 +201,29 @@ def question_3(df):
         print("Answer: Age 65 or older")
     else:
         print("Answer: The age groups are tied")
+
+    paired_age_data = df[
+        ["Age: 45-64", "Age: 65 or older"]
+    ].dropna()
+    age_test = stats.ttest_rel(
+        paired_age_data["Age: 45-64"],
+        paired_age_data["Age: 65 or older"],
+    )
+    print(
+        "Paired county-level t-test: "
+        f"t = {age_test.statistic:.3f}, p = {age_test.pvalue:.6g}"
+    )
+    if age_test.statistic < 0:
+        print("Ages 45-64 mean is lower than the 65+ mean.")
+    elif age_test.statistic > 0:
+        print("Ages 45-64 mean is higher than the 65+ mean.")
+    else:
+        print("Ages 45-64 and 65+ means are equal.")
+
+    if age_test.pvalue < 0.05:
+        print("The difference is statistically significant (p < 0.05).")
+    else:
+        print("The difference is not statistically significant (p >= 0.05).")
 
     return age_45_64_total, age_65_plus_total
 

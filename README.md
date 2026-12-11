@@ -57,14 +57,31 @@ age category contains the largest number of recipients.
 Figure 3. Disability compensation recipients by age group graph
 
 # Results
-Question 1: Texas has more female and male recipients than Florida.
+Question 1: Texas has larger overall female and male recipient totals than Florida.
+At the county level, however, Florida has significantly higher mean female and male
+recipient counts. For females, the Welch's t-test result is `t = -2.273` and
+`p = 0.0245`; for males, it is `t = -3.247` and `p = 0.00150`. Because the
+t-values are negative, Florida's mean counts are higher than Texas's. Because both
+p-values are below 0.05, these differences are statistically significant.
 
 Question 2: All US states do not have higher female recipient percentages than male.
+A paired state-level one-sided t-test tests H0: the mean female-minus-male
+percentage is less than or equal to 0, versus Ha: it is greater than 0. The result
+is `t = -1.560` and `p = 0.937`, so we fail to reject H0. This test evaluates the
+average difference across states; the direct all-state comparison still shows that
+female percentages are not higher in every state.
 
-Question 3: Ages 65 and older have more recipients than those ages 45-64.
+Question 3: Ages 65 and older have more recipients than those ages 45-64. A paired
+county-level t-test gives `t = -7.697` and `p = 1.88 x 10^-14`. The negative
+t-value shows the 45-64 mean is lower than the 65+ mean. Because the p-value is
+below 0.05, the difference is statistically significant.
 
 # Conclusions
-Texas has both more female and male recipients in comparison to Florida. From this, we can conclude that Texas has more Veterans Disability Compensation recipients than Florida. However, we found that this trend is not the same through the US, with a majority of states having higher male disability to population percentage than female. Meaning that a higher percentage of male veterans receive disability than female. We can also conclude from our results that veterans aged 65+ receive more Disability Compensation than those aged 45-64.
+Texas has larger overall female and male recipient totals than Florida because it has
+more counties in the dataset. At the county level, Florida's mean recipient counts
+are significantly higher for both sexes. This distinction means the total-count
+comparison and the county-level significance test answer different questions.
+However, we found that this trend is not the same through the US, with a majority of states having higher male disability to population percentage than female. Meaning that a higher percentage of male veterans receive disability than female. We can also conclude from our results that veterans aged 65+ receive more Disability Compensation than those aged 45-64, and the paired county-level difference is statistically significant.
 
 # Actions to be completed
 Read CSV File
